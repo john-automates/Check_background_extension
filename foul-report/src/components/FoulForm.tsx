@@ -187,7 +187,7 @@ export function FoulForm({
             ) : null}
           </div>
         ) : null}
-        {query.trim() ? (
+        {query.trim() && !resolved.matched ? (
           <ul className="mt-2 divide-y divide-white/10 overflow-hidden rounded-md border border-white/10">
             {resolved.suggestions.slice(0, 6).map((item) => (
               <li key={item.code}>
@@ -205,11 +205,11 @@ export function FoulForm({
               </li>
             ))}
           </ul>
-        ) : (
+        ) : !query.trim() ? (
           <p className="mt-2 text-xs text-muted">
             {FOULS.length} NFHS codes are wired in. Yardage, live/dead, LOD, first down, and DQ flags fill themselves.
           </p>
-        )}
+        ) : null}
       </div>
 
       <ChipGroup
