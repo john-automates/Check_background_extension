@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${plex.variable} ${plexMono.variable} ${oswald.variable} hash-line antialiased`}>
+      <body className={`${plex.variable} ${plexMono.variable} ${oswald.variable} antialiased`}>
         {children}
       </body>
     </html>

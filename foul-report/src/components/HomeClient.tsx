@@ -69,7 +69,7 @@ export function HomeClient() {
                   <div className="text-[11px] uppercase tracking-[0.16em] text-gold">
                     {game.date} · {game.level} · {game.status.replace("_", " ")}
                   </div>
-                  <div className="font-display text-2xl uppercase tracking-wide">
+                  <div className="font-display text-2xl uppercase tracking-wide text-chalk">
                     {game.visitorTeam} at {game.homeTeam}
                   </div>
                   <div className="text-sm text-muted">

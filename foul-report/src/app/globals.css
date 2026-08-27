@@ -38,21 +38,19 @@ body {
 
 body {
   margin: 0;
-  background:
+  background-color: #06100a;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 18px,
+      color-mix(in srgb, var(--chalk) 10%, transparent) 18px,
+      color-mix(in srgb, var(--chalk) 10%, transparent) 19px
+    ),
     radial-gradient(1200px 500px at 10% -10%, #1c4a30 0%, transparent 55%),
     linear-gradient(180deg, #0b1a11 0%, var(--turf) 40%, #06100a 100%);
   color: var(--chalk);
   font-family: var(--font-plex), "Segoe UI", sans-serif;
-}
-
-.hash-line {
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent 18px,
-    color-mix(in srgb, var(--chalk) 12%, transparent) 18px,
-    color-mix(in srgb, var(--chalk) 12%, transparent) 19px
-  );
 }
 
 button,
