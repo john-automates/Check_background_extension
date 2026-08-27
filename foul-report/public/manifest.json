@@ -1,0 +1,9 @@
+{
+  "name": "Foul Card",
+  "short_name": "Foul Card",
+  "description": "High school football foul report",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08150e",
+  "theme_color": "#08150e"
+}
