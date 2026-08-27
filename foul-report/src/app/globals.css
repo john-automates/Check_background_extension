@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --turf: #08150e;
+  --turf-2: #102418;
+  --turf-3: #1a3a28;
+  --chalk: #eef4ea;
+  --muted: #b7c7b6;
+  --gold: #e3b53a;
+  --flag: #f6d36a;
+  --danger: #e35b4c;
+  --ok: #7dce8a;
+}
+
+@theme inline {
+  --color-turf: var(--turf);
+  --color-turf-2: var(--turf-2);
+  --color-turf-3: var(--turf-3);
+  --color-chalk: var(--chalk);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-flag: var(--flag);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-plex);
+  --font-display: var(--font-oswald);
+  --font-mono: var(--font-plex-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #06100a;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 18px,
+      color-mix(in srgb, var(--chalk) 10%, transparent) 18px,
+      color-mix(in srgb, var(--chalk) 10%, transparent) 19px
+    ),
+    radial-gradient(1200px 500px at 10% -10%, #1c4a30 0%, transparent 55%),
+    linear-gradient(180deg, #0b1a11 0%, var(--turf) 40%, #06100a 100%);
+  color: var(--chalk);
+  font-family: var(--font-plex), "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+.print-sheet {
+  color: #111;
+  background: white;
+  min-height: 100vh;
+}
+
+.print-sheet table,
+.print-sheet th,
+.print-sheet td {
+  color: #111;
+  border-color: #222;
+}
+
+.print-sheet thead {
+  background: #f4f4f4;
+}
+
+.print-sheet .text-flag,
+.print-sheet .text-gold,
+.print-sheet .text-muted,
+.print-sheet .text-danger,
+.print-sheet .text-chalk {
+  color: #111 !important;
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .print-sheet {
+    max-width: none;
+    padding: 0;
+  }
+}
