@@ -18,9 +18,9 @@ export function createGame(): Game {
     homeScore: 0,
     visitorScore: 0,
     overtimePeriods: 0,
+    crewSize: 6,
     crew: { ...EMPTY_CREW },
     reporterName: "",
-    reporterPosition: "R",
     fouls: [],
     notes: "",
     status: "in_progress",
@@ -34,14 +34,16 @@ export function createSampleGame(): Game {
   game.location = "Lincoln Memorial Stadium";
   game.level = "varsity";
   game.reporterName = "J. Day";
-  game.reporterPosition = "R";
+  game.crewSize = 6;
   game.crew = {
     ...EMPTY_CREW,
     R: "Day",
     U: "Lopez",
-    HL: "Nguyen",
-    LJ: "Brooks",
-    BJ: "Patel",
+    H: "Nguyen",
+    L: "Brooks",
+    B: "Patel",
+    F: "Kim",
+    D: "",
   };
   game.homeScore = 21;
   game.visitorScore = 14;
@@ -52,7 +54,7 @@ export function createSampleGame(): Game {
       timeRemaining: "9:42",
       team: "home",
       unit: "offense",
-      foulCode: "FS",
+      foulCode: "FST",
       yards: 5,
       liveDead: "dead",
       playerNumber: "72",
@@ -77,13 +79,13 @@ export function createSampleGame(): Game {
       timeRemaining: "4:11",
       team: "visitor",
       unit: "defense",
-      foulCode: "HLD",
+      foulCode: "DH",
       yards: 10,
       liveDead: "live",
       playerNumber: "54",
       offenderRole: "player",
       offenderName: "",
-      callingOfficial: "HL",
+      callingOfficial: "H",
       enforcement: "accept",
       lossOfDown: false,
       automaticFirstDown: false,
@@ -102,7 +104,7 @@ export function createSampleGame(): Game {
       timeRemaining: "6:20",
       team: "home",
       unit: "defense",
-      foulCode: "USC",
+      foulCode: "UNS-LANGUAGE",
       yards: 15,
       liveDead: "dead",
       playerNumber: "12",

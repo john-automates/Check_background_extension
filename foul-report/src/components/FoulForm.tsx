@@ -9,8 +9,8 @@ import {
   formatYards,
   resolveFoul,
 } from "@/lib/resolve";
-import type { FoulEntry, Game, OfficialPosition, TeamSide, Unit } from "@/lib/types";
-import { emptyFoul } from "@/lib/types";
+import type { FoulEntry, Game, TeamSide, Unit } from "@/lib/types";
+import { callingOfficialsForGame, emptyFoul } from "@/lib/types";
 import { ChipGroup, FieldLabel, fieldClassName } from "./ChipGroup";
 import { GhostButton, PrimaryButton } from "./ui";
 
@@ -27,17 +27,6 @@ const UNITS: { value: Unit; label: string }[] = [
   { value: "defense", label: "Defense" },
   { value: "kick", label: "Kick" },
   { value: "receive", label: "Receive" },
-];
-
-const POSITIONS: { value: OfficialPosition; label: string }[] = [
-  { value: "R", label: "R" },
-  { value: "U", label: "U" },
-  { value: "HL", label: "HL" },
-  { value: "LJ", label: "LJ" },
-  { value: "BJ", label: "BJ" },
-  { value: "FJ", label: "FJ" },
-  { value: "SJ", label: "SJ" },
-  { value: "C", label: "C" },
 ];
 
 function teamOptions(game: Game): { value: TeamSide; label: string }[] {
@@ -66,7 +55,7 @@ export function FoulForm({
       ...emptyFoul(),
       quarter: last?.quarter || "1",
       timeRemaining: last?.timeRemaining || "",
-      callingOfficial: last?.callingOfficial || game.reporterPosition,
+      callingOfficial: last?.callingOfficial || "R",
     };
   });
 
@@ -138,7 +127,7 @@ export function FoulForm({
         </label>
         <ChipGroup
           label="Calling official"
-          options={POSITIONS}
+          options={callingOfficialsForGame(game).map((value) => ({ value, label: value }))}
           value={draft.callingOfficial}
           onChange={(value) => update("callingOfficial", value)}
         />
@@ -161,7 +150,7 @@ export function FoulForm({
         <FieldLabel>Foul</FieldLabel>
         <input
           className={fieldClassName}
-          placeholder="Type HLD, holding, PI, sideline…"
+          placeholder="Type OH, holding, PI, sideline, UNS…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
@@ -207,7 +196,7 @@ export function FoulForm({
           </ul>
         ) : !query.trim() ? (
           <p className="mt-2 text-xs text-muted">
-            {FOULS.length} NFHS codes are wired in. Yardage, live/dead, LOD, first down, and DQ flags fill themselves.
+            {FOULS.length} codes from the 2023 foul card. Yardage, live/dead, LOD, first down, and DQ flags fill themselves.
           </p>
         ) : null}
       </div>

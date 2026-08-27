@@ -41,7 +41,7 @@ export function summarizeGame(game: Game): GameStats {
     if (foul.enforcement === "decline") declined += 1;
     if (foul.enforcement === "offset") offset += 1;
     if (foul.disqualification) disqualifications += 1;
-    if (foul.foulCode.startsWith("USC")) unsportsmanlike += 1;
+    if (foul.foulCode.startsWith("UNS") || foul.foulCode === "UNA-BENCH") unsportsmanlike += 1;
     counts.set(foul.foulCode, (counts.get(foul.foulCode) ?? 0) + 1);
   }
 

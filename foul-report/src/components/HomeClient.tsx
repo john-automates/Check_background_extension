@@ -32,6 +32,12 @@ export function HomeClient() {
       title="Game cards"
       actions={
         <>
+          <Link
+            href="/codes"
+            className="inline-flex min-h-11 items-center rounded-md border border-white/15 px-4 text-sm font-semibold uppercase tracking-wide"
+          >
+            Foul codes
+          </Link>
           <GhostButton type="button" onClick={loadSample} className="border-gold/60 text-flag">
             Load sample
           </GhostButton>

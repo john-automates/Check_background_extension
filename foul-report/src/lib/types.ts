@@ -4,16 +4,8 @@ export type Unit = "offense" | "defense" | "kick" | "receive";
 export type Enforcement = "accept" | "decline" | "offset";
 export type LiveDead = "live" | "dead";
 export type OffenderRole = "player" | "coach" | "nonplayer";
-export type OfficialPosition =
-  | "R"
-  | "U"
-  | "HL"
-  | "LJ"
-  | "BJ"
-  | "FJ"
-  | "SJ"
-  | "C"
-  | "ECO";
+export type OfficialPosition = "R" | "U" | "H" | "L" | "B" | "F" | "D";
+export type CrewSize = 6 | 7;
 export type Level = "varsity" | "jv" | "soph" | "frosh";
 export type GameStatus = "in_progress" | "final";
 export type Yards = number | "warning";
@@ -78,9 +70,9 @@ export interface Game {
   homeScore: number;
   visitorScore: number;
   overtimePeriods: number;
+  crewSize: CrewSize;
   crew: Crew;
   reporterName: string;
-  reporterPosition: OfficialPosition;
   fouls: FoulEntry[];
   notes: string;
   status: GameStatus;
@@ -107,28 +99,31 @@ export interface ResolveResult {
   extraFields: ExtraField[];
 }
 
-export const OFFICIAL_POSITIONS: OfficialPosition[] = [
-  "R",
-  "U",
-  "HL",
-  "LJ",
-  "BJ",
-  "FJ",
-  "SJ",
-  "C",
-  "ECO",
+export const CREW_POSITIONS: {
+  value: OfficialPosition;
+  label: string;
+  hint: string;
+  seventhOnly: boolean;
+}[] = [
+  { value: "R", label: "R", hint: "Referee", seventhOnly: false },
+  { value: "U", label: "U", hint: "Umpire", seventhOnly: false },
+  { value: "H", label: "H", hint: "Head Linesman", seventhOnly: false },
+  { value: "L", label: "L", hint: "Line Judge", seventhOnly: false },
+  { value: "B", label: "B", hint: "Back Judge", seventhOnly: false },
+  { value: "F", label: "F", hint: "Field Judge", seventhOnly: false },
+  { value: "D", label: "D", hint: "7th official — leave blank on a 6-man crew", seventhOnly: true },
 ];
+
+export const OFFICIAL_POSITIONS: OfficialPosition[] = CREW_POSITIONS.map((item) => item.value);
 
 export const EMPTY_CREW: Crew = {
   R: "",
   U: "",
-  HL: "",
-  LJ: "",
-  BJ: "",
-  FJ: "",
-  SJ: "",
-  C: "",
-  ECO: "",
+  H: "",
+  L: "",
+  B: "",
+  F: "",
+  D: "",
 };
 
 export function emptyFoul(): FoulEntry {
@@ -157,4 +152,11 @@ export function emptyFoul(): FoulEntry {
     hudlPlay: "",
     createdAt: "",
   };
+}
+
+export function callingOfficialsForGame(game: Pick<Game, "crewSize" | "crew">): OfficialPosition[] {
+  return CREW_POSITIONS.filter((position) => {
+    if (!position.seventhOnly) return true;
+    return game.crewSize === 7 || Boolean(game.crew.D.trim());
+  }).map((position) => position.value);
 }

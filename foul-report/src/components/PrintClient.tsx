@@ -43,7 +43,7 @@ export function PrintClient({ id }: { id: string }) {
             {game.homeScore} – {game.visitorScore}
           </div>
           <div className="text-sm">OT periods: {game.overtimePeriods}</div>
-          <div className="text-sm">Reporter: {game.reporterName || "—"} ({game.reporterPosition})</div>
+          <div className="text-sm">FR: {game.reporterName || "—"}</div>
         </div>
       </div>
 

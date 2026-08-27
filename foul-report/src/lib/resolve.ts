@@ -1,4 +1,4 @@
-import { FOULS, FOULS_BY_CODE, scoreFoulMatch, searchFouls } from "./fouls";
+import { FOULS, FOULS_BY_CODE, compactText, scoreFoulMatch, searchFouls } from "./fouls";
 import type {
   ExtraField,
   FieldIssue,
@@ -31,11 +31,11 @@ function sameOffender(a: FoulEntry, b: Pick<FoulEntry, "team" | "offenderRole" |
 }
 
 export function isSidelineFoul(entry: FoulEntry): boolean {
-  return entry.foulCode === "SDL" || entry.foulCode === "SDL-5" || entry.foulCode === "SDL-15";
+  return entry.foulCode.startsWith("SIDE");
 }
 
 export function isUnsportsmanlike(entry: FoulEntry): boolean {
-  return entry.foulCode === "USC" || entry.foulCode === "USC-DQ";
+  return entry.foulCode.startsWith("UNS") || entry.foulCode === "UNA-BENCH";
 }
 
 export function countSidelineFouls(game: Game, team: TeamSide, excludeId?: string): number {
@@ -78,10 +78,35 @@ function pickPassInterference(unit: FoulEntry["unit"], query: string): FoulDefin
   return null;
 }
 
+function pickHolding(unit: FoulEntry["unit"], query: string): FoulDefinition | null {
+  const compact = compactText(query);
+  const isHold = compact === "hold" || compact === "holding" || compact === "hld";
+  if (!isHold) return null;
+  if (unit === "defense") return FOULS_BY_CODE.get("DH") ?? null;
+  if (unit === "offense") return FOULS_BY_CODE.get("OH") ?? null;
+  return null;
+}
+
+function pickDelay(unit: FoulEntry["unit"], query: string): FoulDefinition | null {
+  const compact = compactText(query);
+  const isDelay = compact === "delay" || compact === "delayofgame" || compact === "dog" || compact === "dod";
+  if (!isDelay) return null;
+  if (compact === "dog" || unit === "defense") return FOULS_BY_CODE.get("DOG") ?? null;
+  return FOULS_BY_CODE.get("DOD") ?? null;
+}
+
+function pickGenericUsc(query: string): FoulDefinition | null {
+  const compact = compactText(query);
+  if (compact === "usc" || compact === "uns" || compact === "unsportsmanlike") {
+    return FOULS_BY_CODE.get("UNS-OTHER") ?? null;
+  }
+  return null;
+}
+
 function pickSidelineFoul(priorCount: number): FoulDefinition {
-  if (priorCount <= 0) return FOULS_BY_CODE.get("SDL")!;
-  if (priorCount === 1) return FOULS_BY_CODE.get("SDL-5")!;
-  return FOULS_BY_CODE.get("SDL-15")!;
+  if (priorCount <= 0) return FOULS_BY_CODE.get("SIDE-WARNING")!;
+  if (priorCount === 1) return FOULS_BY_CODE.get("SIDE-INFTC 5 YDS")!;
+  return FOULS_BY_CODE.get("SIDE-INFTC 15 YDS")!;
 }
 
 export function matchFoulDefinition(draft: FoulEntry, game: Game): {
@@ -94,24 +119,23 @@ export function matchFoulDefinition(draft: FoulEntry, game: Game): {
   const pi = pickPassInterference(draft.unit, query);
   if (pi) return { matched: pi, suggestions: [pi, FOULS_BY_CODE.get("OPI")!, FOULS_BY_CODE.get("DPI")!] };
 
+  const hold = pickHolding(draft.unit, query);
+  if (hold) return { matched: hold, suggestions: [hold, FOULS_BY_CODE.get("OH")!, FOULS_BY_CODE.get("DH")!] };
+
+  const delay = pickDelay(draft.unit, query);
+  if (delay) return { matched: delay, suggestions: [delay] };
+
   const suggestions = searchFouls(query);
-  const exact = FOULS_BY_CODE.get(query.toUpperCase()) ?? null;
+  const exact = FOULS_BY_CODE.get(query.toUpperCase()) ?? FOULS_BY_CODE.get(query) ?? null;
   const top = suggestions[0];
   const confident = top && scoreFoulMatch(top, query) >= 80;
-  let matched = exact ?? (confident ? top : null);
+  let matched = exact ?? pickGenericUsc(query) ?? (confident ? top : null);
 
   const sidelineIntent =
     Boolean(matched?.sideline) ||
-    /sideline|sdl/.test(query.toLowerCase());
+    /sideline|sdl|side-inftc|side warning/.test(query.toLowerCase());
   if (sidelineIntent && draft.team) {
     matched = pickSidelineFoul(countSidelineFouls(game, draft.team, draft.id || undefined));
-  }
-
-  if (matched?.code === "USC" && draft.team) {
-    const priorUsc = countUscFouls(game, draft, draft.id || undefined);
-    if (priorUsc >= 1) {
-      matched = FOULS_BY_CODE.get("USC-DQ") ?? matched;
-    }
   }
 
   return { matched, suggestions: suggestions.slice(0, 8) };
@@ -145,7 +169,7 @@ export function resolveFoul(draft: FoulEntry, game: Game): ResolveResult {
     issues.push({
       field: "foulCode",
       message: draft.foulCode.trim()
-        ? `No NFHS foul matches “${draft.foulCode.trim()}”.`
+        ? `No foul on the 2023 card matches “${draft.foulCode.trim()}”.`
         : "Type a foul code or name.",
       severity: "error",
     });
@@ -227,19 +251,19 @@ export function resolveFoul(draft: FoulEntry, game: Game): ResolveResult {
 
   if (matched?.sideline && draft.team) {
     const priorSideline = countSidelineFouls(game, draft.team, draft.id || undefined);
-    if (priorSideline === 0 && matched.code === "SDL") {
+    if (priorSideline === 0 && matched.code === "SIDE-WARNING") {
       issues.push({
         field: "foulCode",
         message: "First sideline infraction for this team — warning only, no yardage.",
         severity: "info",
       });
-    } else if (priorSideline === 1 && matched.code === "SDL-5") {
+    } else if (priorSideline === 1 && matched.code === "SIDE-INFTC 5 YDS") {
       issues.push({
         field: "foulCode",
         message: "Second sideline infraction — automatically 5 yards.",
         severity: "warning",
       });
-    } else if (priorSideline >= 2 && matched.code === "SDL-15") {
+    } else if (priorSideline >= 2 && matched.code === "SIDE-INFTC 15 YDS") {
       issues.push({
         field: "foulCode",
         message: `Sideline infraction #${priorSideline + 1} — automatically 15 yards.`,
@@ -269,7 +293,6 @@ export function resolveFoul(draft: FoulEntry, game: Game): ResolveResult {
         severity: "warning",
       });
       applied.disqualification = true;
-      applied.foulCode = "USC-DQ";
     }
   }
 

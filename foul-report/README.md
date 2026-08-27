@@ -2,37 +2,33 @@
 
 Digital high school football foul report. Built to replace the paper PDF/game card: checkboxes for the fields officials actually mark, and live rules that react to what is typed.
 
+Codes match the **Foul Codes-2023** sheet (OH/DH, FST, UNS-LANGUAGE, SIDE-WARNING, RGH-PASS, and the rest). Crew is 6 or 7 officials (R U H L B F, plus D on a 7-man crew). **FR** is the sideline reporter filling out the card.
+
 This app lives in `foul-report/` so the existing Chrome extension in the repo root is unchanged.
 
-## Hosting recommendation: Vercel, not AWS (for v1)
+## Hosting: Vercel Hobby — free
 
-Use **Vercel**.
+Keep this on **Vercel Hobby**. Cost is $0 for this app:
 
-| | Vercel | AWS |
-| --- | --- | --- |
-| Fit | Next.js form app with almost no backend | Overkill until you need association-wide login, file archives, or UHSAA integration |
-| Cost | Hobby tier is enough for a crew or chapter | Always-on boxes, IAM, and networking before you have users |
-| Deploy | Connect the GitHub repo, set Root Directory to `foul-report` | Amplify can work, but ECS/Lambda/S3 is more moving parts than this problem needs |
-| Sideline use | HTTPS + phone browser, local storage | Same, after more setup |
+- No database. Cards live in the phone’s browser until you export/print.
+- No login server.
+- Hobby includes HTTPS and a `*.vercel.app` URL.
 
-**Move to AWS later** if you outgrow this: multi-association accounts, S3 archives of PDFs, Cognito/SSO, or a required state-association network. The data model in `src/lib/types.ts` is host-agnostic.
+You do not need AWS for this. AWS starts charging when you turn on always-on compute, a database, or file storage. Stay on Vercel until you want shared cloud sync for a whole association.
 
-Cards are stored in the browser (`localStorage`) so a weak stadium signal does not wipe the half. Export JSON/CSV or Print → Save PDF when you need to hand the referee a copy.
+Deploy: import the GitHub repo, set **Root Directory** to `foul-report`, deploy. No environment variables.
 
 ## How the smart fields work
 
-Typing is mapped through NFHS codes in `src/lib/fouls.ts` and rules in `src/lib/resolve.ts`:
+Typing is mapped through the 2023 card in `src/lib/fouls.ts`:
 
-- `hold` / `HLD` → Holding, 10 yards, live ball
-- `offsides` → Encroachment (NFHS term)
+- `hold` + offense → OH; `hold` + defense → DH
 - `PI` + Defense → DPI; `PI` + Offense → OPI
-- Sideline fouls escalate: warning → 5 yards → 15 yards per team
-- Second USC on the same player/coach → `USC-DQ`, narrative required, coaches-informed checkbox required
-- Targeting / fighting / contacting an official → DQ extras appear
-- Illegal forward pass by Team A → loss of down
-- RTP / RTK / RTH / RTS → automatic first down
-
-Invalid jersey numbers (not 1–99) and clock values (`M:SS`) block save.
+- `offsides` → ENC
+- Sideline: SIDE-WARNING → SIDE-INFTC 5 YDS → SIDE-INFTC 15 YDS
+- Second UNS on the same player/coach → DQ, narrative required
+- `target` → BTH (blow to the head / targeting)
+- `RGH-PASS` → 15 yards + automatic first down
 
 ## Local development
 
@@ -49,27 +45,3 @@ npm test
 npm run lint
 npm run build
 ```
-
-## Deploy on Vercel
-
-1. Push this branch and open the repo on [vercel.com](https://vercel.com).
-2. Import the GitHub project.
-3. Set **Root Directory** to `foul-report`.
-4. Deploy. No environment variables are required for v1.
-
-## Product plan (what shipped vs next)
-
-Shipped:
-
-1. Game setup (teams, level, site, crew)
-2. Live foul log with type-sensitive fields
-3. USC / sideline / DQ warnings
-4. Printable referee sheet + CSV/JSON export
-5. Sample Lincoln vs Westfield card
-
-Next, if you want them:
-
-1. Optional cloud sync (so the referee and the wing share one card)
-2. UHSAA ejection-report handoff
-3. Installable PWA / offline service worker
-4. Crew defaults per association
