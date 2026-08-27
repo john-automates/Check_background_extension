@@ -65,6 +65,7 @@ export function FoulForm({
     return {
       ...emptyFoul(),
       quarter: last?.quarter || "1",
+      timeRemaining: last?.timeRemaining || "",
       callingOfficial: last?.callingOfficial || game.reporterPosition,
     };
   });
@@ -105,6 +106,9 @@ export function FoulForm({
   const showNarrative = extra.has("narrative") || draft.narrative.length > 0 || draft.disqualification;
   const showName = extra.has("offenderName") || draft.offenderRole !== "player" || draft.offenderName.length > 0;
   const showCoaches = extra.has("coachesInformed") || draft.disqualification;
+  const errors = resolved.issues.filter((issue) => issue.severity === "error");
+  const otherIssues = resolved.issues.filter((issue) => issue.severity !== "error");
+  const orderedIssues = [...errors, ...otherIssues];
 
   return (
     <form
@@ -267,7 +271,7 @@ export function FoulForm({
           />
         </label>
         <ChipGroup
-          label="Whose ball"
+          label="Yard line side"
           options={teamOptions(game)}
           value={draft.yardLineSide}
           onChange={(value) => update("yardLineSide", value)}
@@ -323,9 +327,9 @@ export function FoulForm({
         </label>
       ) : null}
 
-      {resolved.issues.length ? (
+      {orderedIssues.length ? (
         <ul className="space-y-1.5 rounded-md border border-white/10 bg-black/20 p-3 text-sm">
-          {resolved.issues.map((issue, index) => (
+          {orderedIssues.map((issue, index) => (
             <li
               key={`${issue.field}-${index}`}
               className={
@@ -344,7 +348,7 @@ export function FoulForm({
 
       <div className="flex flex-wrap gap-2">
         <PrimaryButton type="submit" disabled={!canSaveFoul(resolved)}>
-          Save foul
+          {errors.length ? `Fix ${errors.length} item${errors.length === 1 ? "" : "s"} to save` : "Save foul"}
         </PrimaryButton>
         <GhostButton type="button" onClick={onCancel}>
           Cancel
