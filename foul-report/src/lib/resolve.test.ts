@@ -107,6 +107,36 @@ describe("resolveFoul", () => {
     expect(result.issues.some((issue) => issue.field === "coachesInformed")).toBe(true);
   });
 
+  it("saves a completed second USC with narrative and coaches informed", () => {
+    const result = resolveFoul(
+      draft({
+        foulCode: "USC",
+        team: "home",
+        unit: "defense",
+        playerNumber: "12",
+        coachesInformed: true,
+        narrative:
+          "Second unsportsmanlike. Player argued and used profanity toward the wing official after the whistle.",
+      }),
+      createSampleGame(),
+    );
+    expect(result.applied.foulCode).toBe("USC-DQ");
+    expect(canSaveFoul(result)).toBe(true);
+  });
+
+  it("accepts jersey 12 even with stray whitespace", () => {
+    const result = resolveFoul(
+      draft({
+        foulCode: "HLD",
+        playerNumber: " 12\n",
+      }),
+      createSampleGame(),
+    );
+    expect(result.issues.some((issue) => issue.field === "playerNumber" && issue.severity === "error")).toBe(
+      false,
+    );
+  });
+
   it("rejects invalid player numbers and clock values", () => {
     const result = resolveFoul(
       draft({ foulCode: "FS", playerNumber: "00", timeRemaining: "75:00" }),

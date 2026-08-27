@@ -9,14 +9,22 @@ import type {
   TeamSide,
 } from "./types";
 
-const TIME_PATTERN = /^(?:[0-9]|1[0-2]):[0-5][0-9]$/;
-const PLAYER_NUMBER_PATTERN = /^(?:[1-9]|[1-9][0-9])$/;
+const TIME_PATTERN = /^(?:[0-9]|0[0-9]|1[0-2]):[0-5][0-9]$/;
+
+export function isPlayerNumber(value: string): boolean {
+  const digits = String(value ?? "").replace(/[^\d]/g, "");
+  if (!digits) return false;
+  const n = Number(digits);
+  return Number.isInteger(n) && n >= 1 && n <= 99;
+}
 const YARD_LINE_PATTERN = /^(?:[0-9]|[1-4][0-9]|50)$/;
 
 function sameOffender(a: FoulEntry, b: Pick<FoulEntry, "team" | "offenderRole" | "playerNumber" | "offenderName">): boolean {
   if (a.team !== b.team || a.offenderRole !== b.offenderRole) return false;
   if (b.offenderRole === "player") {
-    return Boolean(a.playerNumber) && a.playerNumber === b.playerNumber;
+    const left = String(a.playerNumber).replace(/[^\d]/g, "");
+    const right = String(b.playerNumber).replace(/[^\d]/g, "");
+    return Boolean(left) && left === right;
   }
   return Boolean(a.offenderName.trim()) &&
     a.offenderName.trim().toLowerCase() === b.offenderName.trim().toLowerCase();
@@ -155,7 +163,7 @@ export function resolveFoul(draft: FoulEntry, game: Game): ResolveResult {
   }
 
   if (draft.offenderRole === "player") {
-    if (!PLAYER_NUMBER_PATTERN.test(draft.playerNumber.trim())) {
+    if (!isPlayerNumber(draft.playerNumber)) {
       issues.push({
         field: "playerNumber",
         message: "Player numbers are 1–99.",
@@ -343,9 +351,15 @@ export function resolveFoul(draft: FoulEntry, game: Game): ResolveResult {
 }
 
 export function applyResolution(draft: FoulEntry, resolved: ResolveResult): FoulEntry {
+  const playerNumber =
+    draft.offenderRole === "player"
+      ? String(draft.playerNumber ?? "").replace(/[^\d]/g, "")
+      : "";
   return {
     ...draft,
     ...resolved.applied,
+    playerNumber,
+    timeRemaining: draft.timeRemaining.trim(),
     disqualification: Boolean(resolved.applied.disqualification || draft.disqualification),
   };
 }

@@ -232,7 +232,9 @@ export function FoulForm({
               inputMode="numeric"
               placeholder="12"
               value={draft.playerNumber}
-              onChange={(event) => update("playerNumber", event.target.value)}
+              onChange={(event) =>
+                update("playerNumber", event.target.value.replace(/[^\d]/g, "").slice(0, 2))
+              }
             />
           </label>
         ) : null}
